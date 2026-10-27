@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: auction-service
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
