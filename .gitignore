@@ -1,0 +1,8 @@
+out/
+bin/
+target/
+*.class
+.env
+.DS_Store
+CLAUDE.md
+.claude/
