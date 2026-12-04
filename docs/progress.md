@@ -3,3 +3,4 @@
 - 2026-10-27: Scaffolded `auction-service` (Spring Boot 3.5.16, Java 21, Maven wrapper) with PostgreSQL via Docker Compose, Flyway and a Testcontainers context test.
 - 2026-10-27: Verified `auction-service` starts locally: Docker Compose starts Postgres 17, Flyway connects with no migrations, Tomcat on 8080.
 - 2026-11-13: Phase 0a task 1: console auction model (`Auction`, `Bid` record, `AuctionStatus`) with bid validation rules.
+- 2026-12-04: Scope cut to a 10-day single-service plan. Day 1: users table (V1), register/login with JWT, `/api/v1/users/me`, problem-detail errors, auth integration tests.

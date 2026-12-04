@@ -11,3 +11,12 @@ Hibernate runs with `ddl-auto: validate`, so every schema change is a versioned,
 
 ## 2026-10-27: Testcontainers instead of H2 for tests
 Tests run against the same Postgres version as local development, so SQL and migrations behave identically.
+
+## 2026-12-04: One service, 10-day scope
+Kafka, Redis and a service split are deferred. A complete, tested single service is a stronger portfolio piece than a half-working distributed one.
+
+## 2026-12-04: Stateless JWT auth via Spring Security resource server
+Tokens are HS256 JWTs signed with a secret from `BIDDA_JWT_SECRET`, issued by `TokenService` and verified by Spring Security's OAuth2 resource server support. No server-side sessions, so any instance can verify any request. Passwords are stored as BCrypt hashes.
+
+## 2026-12-04: Errors as RFC 9457 problem details
+`ApiExceptionHandler` turns `ApiException` and constraint violations into `application/problem+json` responses with the right status code.

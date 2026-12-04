@@ -1,9 +1,15 @@
 # Roadmap
-- [ ] Phase 0a: Core Java prototype (console auction)
-- [ ] Phase 0b: Collections, exceptions, concurrency simulation
-- [ ] Phase 1: Spring Boot REST API + PostgreSQL
-- [ ] Phase 2: Bid correctness, scheduler, anti-sniping, tests
-- [ ] Phase 3: JWT auth, WebSockets, Redis
-- [ ] Phase 4: AI listing assistant + semantic search
-- [ ] Phase 5: Split bidding and notification services + Kafka
-- [ ] Phase 6: Frontend, Docker, deploy, CI, load test
+
+Scope: one well-built `auction-service` (no Kafka, Redis or service split for now).
+
+- [x] Phase 0: Project skeleton (Spring Boot, PostgreSQL via Docker Compose, Flyway)
+- [x] Phase 0a: Core Java console auction prototype
+- [ ] Day 1: Users, register/login with JWT, error handling, tests
+- [ ] Day 2: Auctions: create, list, view
+- [ ] Day 3: Bidding that stays correct under concurrent bids
+- [ ] Day 4: Scheduler closes auctions, anti-sniping extension
+- [ ] Day 5: Live bid updates over WebSockets
+- [ ] Day 6-7: Frontend (HTML/JS served by Spring)
+- [ ] Day 8: Dockerfile, full docker-compose, GitHub Actions CI
+- [ ] Day 9: OpenAPI docs, README, polish
+- [ ] Later: Spring AI listing assistant, Redis, Kafka, notification service
