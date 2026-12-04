@@ -7,3 +7,8 @@ spring:
       ddl-auto: validate
   flyway:
     locations: classpath:db/migration
+
+bidda:
+  jwt:
+    secret: ${BIDDA_JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
+    ttl: 2h
