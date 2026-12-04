@@ -46,3 +46,12 @@ Every user can buy and sell, like most marketplaces. The UI has separate Buying 
 - Sellers cannot bid on their own auction; the current highest bidder cannot outbid themselves.
 - Anti-sniping: a bid with less than 2 minutes left moves the end to 2 minutes after that bid.
 - Bidder names are masked in public responses (`r***l`).
+
+## 2026-12-04: Draft, photos, publish
+New listings start as `DRAFT` and are visible only to their seller. Photos (3-10, JPEG/PNG/WebP, max 5 MB) can be added or removed only while drafting; `publish` checks the photo count and moves the listing to `SCHEDULED` or `ACTIVE`. File type is detected from the file's first bytes (magic numbers), not the client-supplied content type, so a renamed script cannot be stored as an image. Files are saved under random UUID names and served only if the name matches a strict pattern and exists in the database, which rules out path traversal.
+
+## 2026-12-04: Lifecycle job
+`AuctionLifecycleJob` runs every 5 seconds. Starting is a single bulk `UPDATE`. Ending locks each due auction row and re-checks `ends_at`, so a last-second anti-sniping bid that extended the auction is never cut off. Bidding itself also checks the time, so a slow job never lets a late bid in.
+
+## 2026-12-04: Dashboards without N+1 queries
+Seller dashboard counts come from one `GROUP BY status` query. "My bids" pages auctions with an `EXISTS` subquery and fetches the user's top bid per auction in one grouped query. Photo URLs for a page of auctions are loaded in one `IN (...)` query by `AuctionResponseMapper`.
