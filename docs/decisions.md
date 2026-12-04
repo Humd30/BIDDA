@@ -26,3 +26,13 @@ Tokens are HS256 JWTs signed with a secret from `BIDDA_JWT_SECRET`, issued by `T
 
 ## 2026-12-04: Own `PageResponse` and entity graphs for listings
 List endpoints return a small `PageResponse` record instead of serializing Spring's `Page` (whose JSON shape is not stable). Repository queries use `@EntityGraph` to load seller and highest bidder in the same query, avoiding N+1 selects.
+
+## 2026-12-04: One account, buying and selling modes
+Every user can buy and sell, like most marketplaces. The UI has separate Buying and Selling areas; the server rejects bids from an auction's own seller.
+
+## 2026-12-04: Product decisions for the remaining days
+- Sellers set start and end times; auctions are `SCHEDULED` until they start.
+- Anti-sniping: a bid in the last 2 minutes extends the end by 2 minutes.
+- Live bidding over WebSockets, pushed only after the bid transaction commits.
+- Search uses PostgreSQL full-text search over title and description, combined with category, condition, city, price and status filters.
+- Every listing needs at least 3 and at most 10 photos, stored on the server's disk. A listing starts as a `DRAFT`; the seller uploads photos, then publishes it, and publishing is rejected with fewer than 3.
