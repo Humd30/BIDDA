@@ -37,16 +37,21 @@ public class AuctionService {
     @Transactional
     public AuctionResponse create(long sellerId, CreateAuctionRequest request) {
         Instant now = Instant.now();
-        if (request.endsAt().isBefore(now.plus(MIN_DURATION))) {
+        Instant startsAt = request.startsAt() == null || request.startsAt().isBefore(now) ? now : request.startsAt();
+        if (startsAt.isAfter(now.plus(MAX_DURATION))) {
+            throw ApiException.badRequest("Auction can start at most 30 days from now");
+        }
+        if (request.endsAt().isBefore(startsAt.plus(MIN_DURATION))) {
             throw ApiException.badRequest("Auction must run for at least 1 minute");
         }
-        if (request.endsAt().isAfter(now.plus(MAX_DURATION))) {
+        if (request.endsAt().isAfter(startsAt.plus(MAX_DURATION))) {
             throw ApiException.badRequest("Auction can run for at most 30 days");
         }
         User seller = userRepository.findById(sellerId)
                 .orElseThrow(() -> ApiException.notFound("User not found"));
-        Auction auction = new Auction(seller, request.title().trim(), request.description(),
-                request.startingPrice(), request.minIncrement(), request.endsAt());
+        Auction auction = new Auction(seller, request.title().trim(), request.description(), request.category(),
+                request.condition(), request.city().trim(), request.startingPrice(), request.minIncrement(),
+                startsAt, request.endsAt(), now);
         return AuctionResponse.from(auctionRepository.save(auction));
     }
 

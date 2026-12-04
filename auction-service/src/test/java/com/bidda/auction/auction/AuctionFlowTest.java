@@ -40,6 +40,8 @@ class AuctionFlowTest {
                 .andExpect(jsonPath("$.sellerUsername").value(seller))
                 .andExpect(jsonPath("$.status").value("ACTIVE"))
                 .andExpect(jsonPath("$.bidCount").value(0))
+                .andExpect(jsonPath("$.category").value("VEHICLES"))
+                .andExpect(jsonPath("$.city").value("Bengaluru"))
                 .andReturn().getResponse().getContentAsString();
         Integer id = JsonPath.read(body, "$.id");
 
@@ -99,7 +101,8 @@ class AuctionFlowTest {
 
     private static String auctionJson(String title, Instant endsAt) {
         return """
-                {"title":"%s","description":"Well kept","startingPrice":150000.00,"minIncrement":1000.00,"endsAt":"%s"}
+                {"title":"%s","description":"Well kept","category":"VEHICLES","condition":"USED","city":"Bengaluru",
+                 "startingPrice":150000.00,"minIncrement":1000.00,"endsAt":"%s"}
                 """.formatted(title, endsAt);
     }
 }
