@@ -1,6 +1,7 @@
 package com.bidda.auction.auction;
 
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -16,11 +17,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.ResultActions;
 
 import com.bidda.auction.TestcontainersConfiguration;
+import com.bidda.auction.support.AuctionTestData;
 import com.bidda.auction.support.AuthHelper;
-import com.jayway.jsonpath.JsonPath;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -31,41 +31,41 @@ class AuctionFlowTest {
     private MockMvc mockMvc;
 
     @Test
-    void sellerCreatesAuctionAndAnyoneCanViewIt() throws Exception {
+    void publishedAuctionIsPublicAndSearchable() throws Exception {
         String seller = AuthHelper.newUsername();
         String token = AuthHelper.registerAndLogin(mockMvc, seller);
-
-        String body = createAuction(token, "Royal Enfield Classic 350", Instant.now().plus(2, ChronoUnit.DAYS))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.sellerUsername").value(seller))
-                .andExpect(jsonPath("$.status").value("ACTIVE"))
-                .andExpect(jsonPath("$.bidCount").value(0))
-                .andExpect(jsonPath("$.category").value("VEHICLES"))
-                .andExpect(jsonPath("$.city").value("Bengaluru"))
-                .andReturn().getResponse().getContentAsString();
-        Integer id = JsonPath.read(body, "$.id");
+        long id = AuctionTestData.createAuction(mockMvc, token, null, Instant.now().plus(2, ChronoUnit.DAYS));
 
         mockMvc.perform(get("/api/v1/auctions/" + id))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.title").value("Royal Enfield Classic 350"));
+                .andExpect(jsonPath("$.sellerUsername").value(seller))
+                .andExpect(jsonPath("$.status").value("ACTIVE"))
+                .andExpect(jsonPath("$.category").value("ELECTRONICS"))
+                .andExpect(jsonPath("$.photoUrls", hasSize(3)));
 
-        mockMvc.perform(get("/api/v1/auctions").param("q", "enfield"))
+        mockMvc.perform(get("/api/v1/auctions").param("q", "canon"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[*].id", hasItem(id)));
+                .andExpect(jsonPath("$.content[*].id", hasItem((int) id)));
     }
 
     @Test
     void creatingRequiresLogin() throws Exception {
         mockMvc.perform(post("/api/v1/auctions")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(auctionJson("No token", Instant.now().plus(1, ChronoUnit.DAYS))))
+                        .content("{\"title\":\"No token\"}"))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
     void auctionMustEndInTheFuture() throws Exception {
         String token = AuthHelper.registerAndLogin(mockMvc, AuthHelper.newUsername());
-        createAuction(token, "Too late", Instant.now().minus(1, ChronoUnit.HOURS))
+        mockMvc.perform(post("/api/v1/auctions")
+                        .header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title":"Too late","category":"OTHER","condition":"USED","city":"Pune",
+                                 "startingPrice":100.00,"minIncrement":10.00,"endsAt":"%s"}
+                                """.formatted(Instant.now().minus(1, ChronoUnit.HOURS))))
                 .andExpect(status().isBadRequest());
     }
 
@@ -78,11 +78,7 @@ class AuctionFlowTest {
     void onlySellerCanCancel() throws Exception {
         String sellerToken = AuthHelper.registerAndLogin(mockMvc, AuthHelper.newUsername());
         String otherToken = AuthHelper.registerAndLogin(mockMvc, AuthHelper.newUsername());
-
-        String body = createAuction(sellerToken, "Vintage HMT watch", Instant.now().plus(1, ChronoUnit.DAYS))
-                .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
-        Integer id = JsonPath.read(body, "$.id");
+        long id = AuctionTestData.createAuction(mockMvc, sellerToken, null, Instant.now().plus(1, ChronoUnit.DAYS));
 
         mockMvc.perform(post("/api/v1/auctions/" + id + "/cancel").header("Authorization", otherToken))
                 .andExpect(status().isForbidden());
@@ -90,19 +86,5 @@ class AuctionFlowTest {
         mockMvc.perform(post("/api/v1/auctions/" + id + "/cancel").header("Authorization", sellerToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("CANCELLED"));
-    }
-
-    private ResultActions createAuction(String token, String title, Instant endsAt) throws Exception {
-        return mockMvc.perform(post("/api/v1/auctions")
-                .header("Authorization", token)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(auctionJson(title, endsAt)));
-    }
-
-    private static String auctionJson(String title, Instant endsAt) {
-        return """
-                {"title":"%s","description":"Well kept","category":"VEHICLES","condition":"USED","city":"Bengaluru",
-                 "startingPrice":150000.00,"minIncrement":1000.00,"endsAt":"%s"}
-                """.formatted(title, endsAt);
     }
 }

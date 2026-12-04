@@ -7,8 +7,16 @@ spring:
       ddl-auto: validate
   flyway:
     locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
 
 bidda:
   jwt:
     secret: ${BIDDA_JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
     ttl: 2h
+  storage:
+    photos-dir: ${BIDDA_PHOTOS_DIR:./data/photos}
+  scheduler:
+    delay-ms: 5000

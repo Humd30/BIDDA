@@ -2,6 +2,7 @@ package com.bidda.auction.auction.dto;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 
 import com.bidda.auction.auction.entity.Auction;
 import com.bidda.auction.auction.entity.AuctionStatus;
@@ -26,9 +27,10 @@ public record AuctionResponse(
         AuctionStatus status,
         Instant createdAt,
         Instant startsAt,
-        Instant endsAt) {
+        Instant endsAt,
+        List<String> photoUrls) {
 
-    public static AuctionResponse from(Auction auction) {
+    public static AuctionResponse from(Auction auction, List<String> photoUrls) {
         return new AuctionResponse(
                 auction.getId(),
                 auction.getTitle(),
@@ -46,6 +48,7 @@ public record AuctionResponse(
                 auction.getStatus(),
                 auction.getCreatedAt(),
                 auction.getStartsAt(),
-                auction.getEndsAt());
+                auction.getEndsAt(),
+                photoUrls);
     }
 }

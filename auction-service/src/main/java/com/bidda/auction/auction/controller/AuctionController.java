@@ -46,8 +46,13 @@ public class AuctionController {
     }
 
     @GetMapping("/{id}")
-    public AuctionResponse get(@PathVariable long id) {
-        return auctionService.get(id);
+    public AuctionResponse get(@AuthenticationPrincipal Jwt jwt, @PathVariable long id) {
+        return auctionService.get(id, jwt == null ? null : Long.parseLong(jwt.getSubject()));
+    }
+
+    @PostMapping("/{id}/publish")
+    public AuctionResponse publish(@AuthenticationPrincipal Jwt jwt, @PathVariable long id) {
+        return auctionService.publish(id, Long.parseLong(jwt.getSubject()));
     }
 
     @PostMapping("/{id}/cancel")

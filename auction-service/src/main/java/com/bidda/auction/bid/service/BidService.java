@@ -2,7 +2,7 @@ package com.bidda.auction.bid.service;
 
 import java.time.Instant;
 
-import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,13 +15,12 @@ import com.bidda.auction.bid.entity.Bid;
 import com.bidda.auction.bid.repository.BidRepository;
 import com.bidda.auction.common.ApiException;
 import com.bidda.auction.common.PageResponse;
+import com.bidda.auction.common.Pages;
 import com.bidda.auction.user.entity.User;
 import com.bidda.auction.user.repository.UserRepository;
 
 @Service
 public class BidService {
-
-    private static final int MAX_PAGE_SIZE = 100;
 
     private final AuctionRepository auctionRepository;
     private final BidRepository bidRepository;
@@ -50,10 +49,10 @@ public class BidService {
 
     @Transactional(readOnly = true)
     public PageResponse<BidResponse> history(long auctionId, int page, int size) {
-        if (!auctionRepository.existsById(auctionId)) {
-            throw ApiException.notFound("Auction " + auctionId + " not found");
-        }
-        PageRequest pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), MAX_PAGE_SIZE));
+        auctionRepository.findById(auctionId)
+                .filter(auction -> auction.isVisibleTo(null))
+                .orElseThrow(() -> ApiException.notFound("Auction " + auctionId + " not found"));
+        var pageable = Pages.of(page, size, Sort.unsorted());
         return PageResponse.from(bidRepository.findByAuctionIdOrderByAmountDesc(auctionId, pageable)
                 .map(BidResponse::from));
     }

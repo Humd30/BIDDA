@@ -112,9 +112,11 @@ class BidConcurrencyTest {
     private Auction newAuction() {
         User seller = userRepository.save(newUser());
         Instant now = Instant.now();
-        return auctionRepository.save(new Auction(seller, "Concurrency test lot", "", Category.OTHER,
+        Auction auction = new Auction(seller, "Concurrency test lot", "", Category.OTHER,
                 ItemCondition.USED, "Mumbai", new BigDecimal("20000.00"), new BigDecimal("500.00"),
-                now, now.plus(1, ChronoUnit.DAYS), now));
+                now, now.plus(1, ChronoUnit.DAYS), now);
+        auction.publish(seller.getId(), 3, 3, now);
+        return auctionRepository.save(auction);
     }
 
     private List<User> newUsers(int count) {

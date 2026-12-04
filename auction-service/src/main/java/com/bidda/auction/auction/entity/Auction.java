@@ -98,7 +98,52 @@ public class Auction {
         this.createdAt = now;
         this.startsAt = startsAt;
         this.endsAt = endsAt;
-        this.status = startsAt.isAfter(now) ? AuctionStatus.SCHEDULED : AuctionStatus.ACTIVE;
+        this.status = AuctionStatus.DRAFT;
+    }
+
+    public boolean isSeller(Long userId) {
+        return userId != null && seller.getId().equals(userId);
+    }
+
+    public boolean isVisibleTo(Long viewerId) {
+        return status != AuctionStatus.DRAFT || isSeller(viewerId);
+    }
+
+    public void requireEditableDraft(long requesterId) {
+        if (!isSeller(requesterId)) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Only the seller can change this listing");
+        }
+        if (status != AuctionStatus.DRAFT) {
+            throw ApiException.conflict("Photos can only be changed while the listing is a draft");
+        }
+    }
+
+    public void publish(long requesterId, long photoCount, int minPhotos, Instant now) {
+        if (!isSeller(requesterId)) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Only the seller can publish this listing");
+        }
+        if (status != AuctionStatus.DRAFT) {
+            throw ApiException.conflict("Only a draft can be published");
+        }
+        if (photoCount < minPhotos) {
+            throw ApiException.badRequest("Add at least " + minPhotos + " photos before publishing");
+        }
+        if (startsAt.isBefore(now)) {
+            startsAt = now;
+        }
+        if (endsAt.isBefore(startsAt.plus(Duration.ofMinutes(1)))) {
+            throw ApiException.badRequest("The end time has passed; cancel this draft and create a new listing");
+        }
+        status = startsAt.isAfter(now) ? AuctionStatus.SCHEDULED : AuctionStatus.ACTIVE;
+    }
+
+    public boolean end(Instant now) {
+        boolean live = status == AuctionStatus.ACTIVE || status == AuctionStatus.SCHEDULED;
+        if (!live || now.isBefore(endsAt)) {
+            return false;
+        }
+        status = AuctionStatus.ENDED;
+        return true;
     }
 
     public BigDecimal nextMinimumBid() {
@@ -114,7 +159,7 @@ public class Auction {
         if (!isOpenForBids(now)) {
             throw ApiException.conflict("This auction is not open for bidding");
         }
-        if (seller.getId().equals(bidder.getId())) {
+        if (isSeller(bidder.getId())) {
             throw new ApiException(HttpStatus.FORBIDDEN, "You cannot bid on your own auction");
         }
         if (highestBidder != null && highestBidder.getId().equals(bidder.getId())) {
@@ -134,11 +179,11 @@ public class Auction {
     }
 
     public void cancel(long requesterId) {
-        if (!seller.getId().equals(requesterId)) {
+        if (!isSeller(requesterId)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "Only the seller can cancel this auction");
         }
-        if (status != AuctionStatus.ACTIVE && status != AuctionStatus.SCHEDULED) {
-            throw ApiException.conflict("Only a scheduled or active auction can be cancelled");
+        if (status == AuctionStatus.ENDED || status == AuctionStatus.CANCELLED) {
+            throw ApiException.conflict("Only a draft, scheduled or active auction can be cancelled");
         }
         if (bidCount > 0) {
             throw ApiException.conflict("An auction with bids cannot be cancelled");
