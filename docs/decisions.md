@@ -20,3 +20,9 @@ Tokens are HS256 JWTs signed with a secret from `BIDDA_JWT_SECRET`, issued by `T
 
 ## 2026-12-04: Errors as RFC 9457 problem details
 `ApiExceptionHandler` turns `ApiException` and constraint violations into `application/problem+json` responses with the right status code.
+
+## 2026-12-04: Auction keeps a denormalized price summary
+`auctions` stores `current_price`, `highest_bidder_id` and `bid_count` alongside the bid history (added on Day 3). Listing pages read one row per auction instead of aggregating bids on every request.
+
+## 2026-12-04: Own `PageResponse` and entity graphs for listings
+List endpoints return a small `PageResponse` record instead of serializing Spring's `Page` (whose JSON shape is not stable). Repository queries use `@EntityGraph` to load seller and highest bidder in the same query, avoiding N+1 selects.

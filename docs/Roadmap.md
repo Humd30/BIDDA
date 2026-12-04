@@ -4,7 +4,7 @@ Scope: one well-built `auction-service` (no Kafka, Redis or service split for no
 
 - [x] Phase 0: Project skeleton (Spring Boot, PostgreSQL via Docker Compose, Flyway)
 - [x] Phase 0a: Core Java console auction prototype
-- [ ] Day 1: Users, register/login with JWT, error handling, tests
+- [x] Day 1: Users, register/login with JWT, error handling, tests
 - [ ] Day 2: Auctions: create, list, view
 - [ ] Day 3: Bidding that stays correct under concurrent bids
 - [ ] Day 4: Scheduler closes auctions, anti-sniping extension
