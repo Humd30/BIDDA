@@ -5,3 +5,4 @@
 - 2026-11-13: Phase 0a task 1: console auction model (`Auction`, `Bid` record, `AuctionStatus`) with bid validation rules.
 - 2026-12-04: Scope cut to a 10-day single-service plan. Day 1: users table (V1), register/login with JWT, `/api/v1/users/me`, problem-detail errors, auth integration tests.
 - 2026-12-04: Day 2: auctions table (V2), create/list/search/view/cancel endpoints, paged responses, auction integration tests.
+- 2026-12-04: Day 3: listing details (category, condition, city, start time) and bids table (V3), row-locked bidding with anti-sniping, public bid history, bid flow and 20-thread concurrency tests.

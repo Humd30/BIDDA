@@ -36,3 +36,13 @@ Every user can buy and sell, like most marketplaces. The UI has separate Buying 
 - Live bidding over WebSockets, pushed only after the bid transaction commits.
 - Search uses PostgreSQL full-text search over title and description, combined with category, condition, city, price and status filters.
 - Every listing needs at least 3 and at most 10 photos, stored on the server's disk. A listing starts as a `DRAFT`; the seller uploads photos, then publishes it, and publishing is rejected with fewer than 3.
+
+## 2026-12-04: Pessimistic row lock for bids
+`BidService.placeBid` loads the auction with `SELECT ... FOR UPDATE` (`@Lock(PESSIMISTIC_WRITE)`), checks the rules, updates the price and inserts the bid in one transaction. Concurrent bids on the same auction queue up for a few milliseconds instead of both passing the "higher than current price" check. Optimistic locking (`@Version`) would also be correct, but under a bidding war most requests would fail and need retries; a short row lock suits a hot, contended row better. A `UNIQUE (auction_id, amount)` constraint is a second safety net in the database. `BidConcurrencyTest` fires 20 simultaneous bids to prove it.
+
+## 2026-12-04: Bidding rules
+- Open for bids only between `starts_at` and `ends_at`, and not when cancelled or ended. Time is checked on every bid, so correctness does not depend on the scheduler running on time.
+- First bid at least the starting price; later bids at least current price plus the minimum increment.
+- Sellers cannot bid on their own auction; the current highest bidder cannot outbid themselves.
+- Anti-sniping: a bid with less than 2 minutes left moves the end to 2 minutes after that bid.
+- Bidder names are masked in public responses (`r***l`).
