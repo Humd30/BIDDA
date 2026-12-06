@@ -9,3 +9,4 @@
 - 2026-12-04: Day 4: drafts with 3-10 photo uploads and publish (V4), photo serving, scheduler that starts/ends auctions, seller dashboard (`/me/selling`), my bids (`/me/bids`), photo/dashboard/scheduler tests.
 - 2026-12-06: Day 5: full-text search with stemming, phrases and ranking (V5), filters (category, condition, city, price, status) and sorting, filter options endpoint, live auction updates over STOMP WebSockets, search and live-update tests.
 - 2026-12-06: Day 6: buyer frontend: home page with search, filters, sorting and pagination; live auction page with gallery, countdown, quick bids, outbid/won notices and real-time bid history; my bids; login and registration; CSP header; static page tests.
+- 2026-12-06: Day 7: seller dashboard (summary tiles, status filters, cancel), sell form (details, 3-10 photo drop zone with previews, scheduling) driving draft/upload/publish, photo ids in responses, field-level validation errors, demo data profile.

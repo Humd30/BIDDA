@@ -67,3 +67,12 @@ Pages live in `src/main/resources/static` with no build step. A small `el()` hel
 
 ## 2026-12-06: Hand-written STOMP client
 `live.js` speaks the few STOMP frames the page needs (CONNECT, SUBSCRIBE, MESSAGE) over the browser's native WebSocket, with exponential-backoff reconnects and a full reload after reconnecting so no missed bid is lost. This avoids a third-party script from a CDN.
+
+## 2026-12-06: One "Sell" form over draft, upload, publish
+The sell page hides the three API steps behind one Publish button: create the draft, upload each photo, publish. Photos are checked in the browser first (type, 5 MB, 3-10), and the server checks again. If anything fails after the draft exists, the page switches to that draft (`sell.html?id=`) so the seller retries without retyping or duplicating the listing.
+
+## 2026-12-06: Demo data behind a Spring profile
+`DemoDataLoader` only exists when the `demo` profile is active. It seeds three users and nine listings (live, ending in minutes, scheduled, ended) with generated photos and real bids, and does nothing if the data is already there. It never runs in production or in normal tests.
+
+## 2026-12-06: Field-level validation messages
+Bean Validation failures return `problem+json` with a detail like `password: size must be between 8 and 72`, so the UI and API clients can show which field is wrong.
