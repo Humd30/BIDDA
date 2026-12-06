@@ -11,3 +11,4 @@
 - 2026-12-06: Day 6: buyer frontend: home page with search, filters, sorting and pagination; live auction page with gallery, countdown, quick bids, outbid/won notices and real-time bid history; my bids; login and registration; CSP header; static page tests.
 - 2026-12-06: Day 7: seller dashboard (summary tiles, status filters, cancel), sell form (details, 3-10 photo drop zone with previews, scheduling) driving draft/upload/publish, photo ids in responses, field-level validation errors, demo data profile.
 - 2026-12-06: Day 8: multi-stage Dockerfile (layered jar, non-root), compose.yaml running app + Postgres with required secrets, startup validation of the JWT secret, graceful shutdown, GitHub Actions CI (tests + image build).
+- 2026-12-06: Day 9: README with screenshots, CI badge, architecture diagram, run instructions and API table; OpenAPI docs and Swagger UI; collapsible filters on phones.

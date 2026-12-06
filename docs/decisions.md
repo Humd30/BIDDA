@@ -85,3 +85,6 @@ The root `compose.yaml` refuses to start unless `POSTGRES_PASSWORD` and `BIDDA_J
 
 ## 2026-12-06: CI on every push
 GitHub Actions runs the full test suite (`./mvnw verify`, with Testcontainers on the runner's Docker) on every push and pull request, uploads the test reports if anything fails, then builds the Docker image to prove it still builds.
+
+## 2026-12-06: OpenAPI docs with their own security rules
+springdoc generates the OpenAPI 3 document from the controllers and serves Swagger UI. A separate, higher-priority `SecurityFilterChain` covers only the docs URLs: it makes them public and allows the inline styles Swagger UI needs, while the rest of the site keeps the strict policy. The spec declares a bearer JWT scheme so the Authorize button works.

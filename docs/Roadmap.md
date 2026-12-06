@@ -12,6 +12,6 @@ Scope: one well-built `auction-service` (no Kafka, Redis or service split for no
 - [x] Day 6: Buyer pages (browse/search, live auction page, my bids), login/register
 - [x] Day 7: Seller pages (dashboard, create listing with 3-10 photos)
 - [x] Day 8: Dockerfile, GitHub Actions CI
-- [ ] Day 9: OpenAPI docs, README, polish
+- [x] Day 9: OpenAPI docs, README, polish
 - [ ] Day 10: Buffer
 - [ ] Later: Spring AI listing assistant, Redis, Kafka, notification service
