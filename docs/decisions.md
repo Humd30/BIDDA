@@ -61,3 +61,9 @@ A generated `search_vector` column (title weighted above description) with a GIN
 
 ## 2026-12-06: Live updates with STOMP over WebSocket
 Viewers subscribe to `/topic/auctions/{id}`. Bids, cancellations and auction endings publish an `AuctionUpdate` event that is broadcast only after the database transaction commits (`@TransactionalEventListener`), so nobody ever sees a bid that was rolled back. The in-memory simple broker is enough for one instance; several instances would need a shared broker such as RabbitMQ or Redis. Clients may only subscribe to auction topics and can never publish, so nobody can push fake bids to other viewers.
+
+## 2026-12-06: Plain HTML/JS frontend served by Spring
+Pages live in `src/main/resources/static` with no build step. A small `el()` helper builds the DOM and always writes user content with `textContent`, never `innerHTML`, so listing titles or descriptions cannot inject scripts. A strict Content-Security-Policy (`script-src 'self'`, no inline scripts or styles) is a second line of defence. The JWT is kept in `localStorage`; that is acceptable only because of the two XSS defences above, and an `HttpOnly` cookie would be the next hardening step. The login redirect only accepts same-site paths, which blocks open redirects.
+
+## 2026-12-06: Hand-written STOMP client
+`live.js` speaks the few STOMP frames the page needs (CONNECT, SUBSCRIBE, MESSAGE) over the browser's native WebSocket, with exponential-backoff reconnects and a full reload after reconnecting so no missed bid is lost. This avoids a third-party script from a CDN.
