@@ -55,3 +55,9 @@ New listings start as `DRAFT` and are visible only to their seller. Photos (3-10
 
 ## 2026-12-04: Dashboards without N+1 queries
 Seller dashboard counts come from one `GROUP BY status` query. "My bids" pages auctions with an `EXISTS` subquery and fetches the user's top bid per auction in one grouped query. Photo URLs for a page of auctions are loaded in one `IN (...)` query by `AuctionResponseMapper`.
+
+## 2026-12-06: PostgreSQL full-text search
+A generated `search_vector` column (title weighted above description) with a GIN index backs search. Queries use `websearch_to_tsquery`, so users get Google-style syntax: words are stemmed ("bikes" finds "bike"), quoted phrases must match exactly, and `-word` excludes. A title `ILIKE` fallback catches partial words like "iph". Results are ranked with `ts_rank`. The filtered, sorted page of ids is fetched with plain SQL, then the entities are loaded in one query and returned in the same order. A dedicated search engine (Elasticsearch, OpenSearch) is the next step only if this stops being fast enough.
+
+## 2026-12-06: Live updates with STOMP over WebSocket
+Viewers subscribe to `/topic/auctions/{id}`. Bids, cancellations and auction endings publish an `AuctionUpdate` event that is broadcast only after the database transaction commits (`@TransactionalEventListener`), so nobody ever sees a bid that was rolled back. The in-memory simple broker is enough for one instance; several instances would need a shared broker such as RabbitMQ or Redis. Clients may only subscribe to auction topics and can never publish, so nobody can push fake bids to other viewers.

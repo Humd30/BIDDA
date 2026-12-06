@@ -7,3 +7,4 @@
 - 2026-12-04: Day 2: auctions table (V2), create/list/search/view/cancel endpoints, paged responses, auction integration tests.
 - 2026-12-04: Day 3: listing details (category, condition, city, start time) and bids table (V3), row-locked bidding with anti-sniping, public bid history, bid flow and 20-thread concurrency tests.
 - 2026-12-04: Day 4: drafts with 3-10 photo uploads and publish (V4), photo serving, scheduler that starts/ends auctions, seller dashboard (`/me/selling`), my bids (`/me/bids`), photo/dashboard/scheduler tests.
+- 2026-12-06: Day 5: full-text search with stemming, phrases and ranking (V5), filters (category, condition, city, price, status) and sorting, filter options endpoint, live auction updates over STOMP WebSockets, search and live-update tests.
