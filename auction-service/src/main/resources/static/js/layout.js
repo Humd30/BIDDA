@@ -15,6 +15,8 @@
     const nav = el('nav', { class: 'nav' },
       el('a', { href: '/index.html', class: page === 'home' ? 'active' : null, text: 'Browse' }),
       user ? el('a', { href: '/my-bids.html', class: page === 'my-bids' ? 'active' : null, text: 'My bids' }) : null,
+      user ? el('a', { href: '/selling.html', class: page === 'selling' ? 'active' : null, text: 'Selling' }) : null,
+      el('a', { class: 'btn btn-accent btn-small', href: user ? '/sell.html' : '/login.html?next=' + encodeURIComponent('/sell.html'), text: 'Sell' }),
       user
         ? [el('span', { class: 'user', text: user.username }),
            el('button', { class: 'link-button', type: 'button', text: 'Log out',

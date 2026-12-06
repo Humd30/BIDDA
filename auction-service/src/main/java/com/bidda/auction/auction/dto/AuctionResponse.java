@@ -28,9 +28,10 @@ public record AuctionResponse(
         Instant createdAt,
         Instant startsAt,
         Instant endsAt,
-        List<String> photoUrls) {
+        List<String> photoUrls,
+        List<PhotoView> photos) {
 
-    public static AuctionResponse from(Auction auction, List<String> photoUrls) {
+    public static AuctionResponse from(Auction auction, List<PhotoView> photos) {
         return new AuctionResponse(
                 auction.getId(),
                 auction.getTitle(),
@@ -49,6 +50,7 @@ public record AuctionResponse(
                 auction.getCreatedAt(),
                 auction.getStartsAt(),
                 auction.getEndsAt(),
-                photoUrls);
+                photos.stream().map(PhotoView::url).toList(),
+                photos);
     }
 }

@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
 import com.bidda.auction.auction.dto.AuctionResponse;
+import com.bidda.auction.auction.dto.PhotoView;
 import com.bidda.auction.auction.entity.Auction;
 import com.bidda.auction.photo.entity.AuctionPhoto;
 import com.bidda.auction.photo.repository.AuctionPhotoRepository;
@@ -30,11 +31,12 @@ public class AuctionResponseMapper {
             return List.of();
         }
         List<Long> ids = auctions.stream().map(Auction::getId).toList();
-        Map<Long, List<String>> urlsByAuction = photoRepository.findRefsByAuctionIds(ids).stream()
+        Map<Long, List<PhotoView>> photosByAuction = photoRepository.findRefsByAuctionIds(ids).stream()
                 .collect(Collectors.groupingBy(PhotoRef::auctionId,
-                        Collectors.mapping(ref -> AuctionPhoto.urlFor(ref.fileName()), Collectors.toList())));
+                        Collectors.mapping(ref -> new PhotoView(ref.id(), AuctionPhoto.urlFor(ref.fileName())),
+                                Collectors.toList())));
         return auctions.stream()
-                .map(auction -> AuctionResponse.from(auction, urlsByAuction.getOrDefault(auction.getId(), List.of())))
+                .map(auction -> AuctionResponse.from(auction, photosByAuction.getOrDefault(auction.getId(), List.of())))
                 .toList();
     }
 }

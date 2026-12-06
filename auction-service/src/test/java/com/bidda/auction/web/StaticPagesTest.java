@@ -26,7 +26,7 @@ class StaticPagesTest {
     private MockMvc mockMvc;
 
     @ParameterizedTest
-    @ValueSource(strings = {"/index.html", "/auction.html", "/my-bids.html", "/login.html"})
+    @ValueSource(strings = {"/index.html", "/auction.html", "/my-bids.html", "/login.html", "/selling.html", "/sell.html"})
     void pagesArePublic(String page) throws Exception {
         mockMvc.perform(get(page))
                 .andExpect(status().isOk())
@@ -35,7 +35,7 @@ class StaticPagesTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"/css/app.css", "/js/api.js", "/js/layout.js", "/js/live.js", "/js/home.js",
-            "/js/auction.js", "/js/my-bids.js", "/js/login.js"})
+            "/js/auction.js", "/js/my-bids.js", "/js/login.js", "/js/selling.js", "/js/sell.js"})
     void assetsArePublic(String asset) throws Exception {
         mockMvc.perform(get(asset)).andExpect(status().isOk());
     }

@@ -62,6 +62,13 @@ class AuthFlowTest {
     }
 
     @Test
+    void validationErrorsNameTheField() throws Exception {
+        register("valid_name", "valid@example.com", "short")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("password")));
+    }
+
+    @Test
     void profileRequiresToken() throws Exception {
         mockMvc.perform(get("/api/v1/users/me")).andExpect(status().isUnauthorized());
     }

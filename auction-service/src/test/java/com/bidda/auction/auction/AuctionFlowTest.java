@@ -41,7 +41,9 @@ class AuctionFlowTest {
                 .andExpect(jsonPath("$.sellerUsername").value(seller))
                 .andExpect(jsonPath("$.status").value("ACTIVE"))
                 .andExpect(jsonPath("$.category").value("ELECTRONICS"))
-                .andExpect(jsonPath("$.photoUrls", hasSize(3)));
+                .andExpect(jsonPath("$.photoUrls", hasSize(3)))
+                .andExpect(jsonPath("$.photos", hasSize(3)))
+                .andExpect(jsonPath("$.photos[0].id").isNumber());
 
         mockMvc.perform(get("/api/v1/auctions").param("q", "canon").param("size", "100"))
                 .andExpect(status().isOk())

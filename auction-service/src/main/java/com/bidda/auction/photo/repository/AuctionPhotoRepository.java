@@ -19,7 +19,7 @@ public interface AuctionPhotoRepository extends JpaRepository<AuctionPhoto, Long
     Optional<AuctionPhoto> findByIdAndAuctionId(Long id, Long auctionId);
 
     @Query("""
-            select new com.bidda.auction.photo.repository.PhotoRef(p.auction.id, p.fileName)
+            select new com.bidda.auction.photo.repository.PhotoRef(p.auction.id, p.id, p.fileName)
             from AuctionPhoto p
             where p.auction.id in :auctionIds
             order by p.id
