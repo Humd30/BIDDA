@@ -10,8 +10,10 @@
 <body data-page="home">
   <header id="site-header"></header>
   <main class="container">
+    <button id="filters-toggle" class="btn btn-secondary btn-block filters-toggle" type="button"
+            aria-expanded="false" aria-controls="filters-panel">Show filters</button>
     <div class="layout">
-      <aside class="card panel filters">
+      <aside id="filters-panel" class="card panel filters">
         <form id="filters">
           <h3>Filters</h3>
           <div class="field">

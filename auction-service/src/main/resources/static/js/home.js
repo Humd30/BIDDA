@@ -141,6 +141,14 @@
     navigate(params);
   });
   window.addEventListener('popstate', load);
+
+  const filtersToggle = document.getElementById('filters-toggle');
+  const filtersPanel = document.getElementById('filters-panel');
+  filtersToggle.addEventListener('click', () => {
+    const open = filtersPanel.classList.toggle('open');
+    filtersToggle.setAttribute('aria-expanded', String(open));
+    filtersToggle.textContent = open ? 'Hide filters' : 'Show filters';
+  });
   setInterval(tickCountdowns, 1000);
 
   loadFilterOptions().then(load);
