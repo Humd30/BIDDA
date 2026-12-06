@@ -76,3 +76,12 @@ The sell page hides the three API steps behind one Publish button: create the dr
 
 ## 2026-12-06: Field-level validation messages
 Bean Validation failures return `problem+json` with a detail like `password: size must be between 8 and 72`, so the UI and API clients can show which field is wrong.
+
+## 2026-12-06: Container image
+A multi-stage `Dockerfile` builds with the JDK and ships only a JRE. The jar is unpacked into Spring Boot layers (dependencies first, application code last) so rebuilding after a code change reuses the cached dependency layer. The container runs as a non-root user, and photos live on a mounted volume so they survive redeploys.
+
+## 2026-12-06: Secrets are required, not defaulted, in production
+The root `compose.yaml` refuses to start unless `POSTGRES_PASSWORD` and `BIDDA_JWT_SECRET` are set (from a git-ignored `.env`; `.env.example` documents them). `JwtProperties` is validated at startup: a secret shorter than 32 characters stops the app instead of failing on the first login, because HS256 needs at least 256 bits. The dev default in `application.yml` exists only for local runs and tests.
+
+## 2026-12-06: CI on every push
+GitHub Actions runs the full test suite (`./mvnw verify`, with Testcontainers on the runner's Docker) on every push and pull request, uploads the test reports if anything fails, then builds the Docker image to prove it still builds.
