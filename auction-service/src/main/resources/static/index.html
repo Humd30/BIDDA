@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bidda - Online auctions in India</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23141833%22/%3E%3Ctext x=%2232%22 y=%2244%22 font-size=%2236%22 font-family=%22Arial%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%23f97316%22%3EB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body data-page="home">
+  <header id="site-header"></header>
+  <main class="container">
+    <div class="layout">
+      <aside class="card panel filters">
+        <form id="filters">
+          <h3>Filters</h3>
+          <div class="field">
+            <label for="status">Show</label>
+            <select id="status" name="status">
+              <option value="ACTIVE">Live now</option>
+              <option value="SCHEDULED">Upcoming</option>
+              <option value="ENDED">Ended</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="category">Category</label>
+            <select id="category" name="category"><option value="">All categories</option></select>
+          </div>
+          <div class="field">
+            <label for="condition">Condition</label>
+            <select id="condition" name="condition"><option value="">Any condition</option></select>
+          </div>
+          <div class="field">
+            <label for="city">City</label>
+            <select id="city" name="city"><option value="">All cities</option></select>
+          </div>
+          <div class="field">
+            <label>Price (INR)</label>
+            <div class="row">
+              <input id="minPrice" name="minPrice" type="number" min="0" step="1" placeholder="Min" aria-label="Minimum price">
+              <input id="maxPrice" name="maxPrice" type="number" min="0" step="1" placeholder="Max" aria-label="Maximum price">
+            </div>
+          </div>
+          <button class="btn btn-block" type="submit">Apply filters</button>
+          <button class="btn btn-secondary btn-block" id="clear-filters" type="button">Clear</button>
+        </form>
+      </aside>
+      <section>
+        <div class="toolbar">
+          <div>
+            <h1 id="results-title">Live auctions</h1>
+            <div class="muted small" id="results-count"></div>
+          </div>
+          <div class="field">
+            <label for="sort">Sort by</label>
+            <select id="sort" name="sort">
+              <option value="">Best match</option>
+              <option value="ENDING_SOON">Ending soon</option>
+              <option value="NEWEST">Newest</option>
+              <option value="PRICE_LOW">Price: low to high</option>
+              <option value="PRICE_HIGH">Price: high to low</option>
+              <option value="MOST_BIDS">Most bids</option>
+            </select>
+          </div>
+        </div>
+        <div id="results" class="grid"></div>
+        <div id="pagination" class="pagination"></div>
+      </section>
+    </div>
+  </main>
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/home.js"></script>
+</body>
+</html>
