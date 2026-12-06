@@ -2,6 +2,7 @@ package com.bidda.auction.bid.service;
 
 import java.time.Instant;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,6 +17,8 @@ import com.bidda.auction.bid.repository.BidRepository;
 import com.bidda.auction.common.ApiException;
 import com.bidda.auction.common.PageResponse;
 import com.bidda.auction.common.Pages;
+import com.bidda.auction.live.AuctionUpdate;
+import com.bidda.auction.live.AuctionUpdateType;
 import com.bidda.auction.user.entity.User;
 import com.bidda.auction.user.repository.UserRepository;
 
@@ -25,11 +28,14 @@ public class BidService {
     private final AuctionRepository auctionRepository;
     private final BidRepository bidRepository;
     private final UserRepository userRepository;
+    private final ApplicationEventPublisher events;
 
-    public BidService(AuctionRepository auctionRepository, BidRepository bidRepository, UserRepository userRepository) {
+    public BidService(AuctionRepository auctionRepository, BidRepository bidRepository, UserRepository userRepository,
+            ApplicationEventPublisher events) {
         this.auctionRepository = auctionRepository;
         this.bidRepository = bidRepository;
         this.userRepository = userRepository;
+        this.events = events;
     }
 
     @Transactional
@@ -42,8 +48,10 @@ public class BidService {
         Instant now = Instant.now();
         auction.acceptBid(bidder, request.amount(), now);
         Bid bid = bidRepository.save(new Bid(auction, bidder, request.amount(), now));
+        BidResponse bidResponse = BidResponse.from(bid);
+        events.publishEvent(AuctionUpdate.of(AuctionUpdateType.BID_PLACED, auction, bidResponse));
 
-        return new PlaceBidResponse(BidResponse.from(bid), auction.getCurrentPrice(), auction.nextMinimumBid(),
+        return new PlaceBidResponse(bidResponse, auction.getCurrentPrice(), auction.nextMinimumBid(),
                 auction.getBidCount(), auction.getEndsAt());
     }
 

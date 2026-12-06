@@ -2,20 +2,36 @@ package com.bidda.auction.auction.service;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
-import org.springframework.data.domain.Page;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.bidda.auction.auction.dto.AuctionResponse;
 import com.bidda.auction.auction.dto.CreateAuctionRequest;
+import com.bidda.auction.auction.dto.SearchFiltersResponse;
 import com.bidda.auction.auction.entity.Auction;
 import com.bidda.auction.auction.entity.AuctionStatus;
+import com.bidda.auction.auction.entity.Category;
+import com.bidda.auction.auction.entity.ItemCondition;
 import com.bidda.auction.auction.repository.AuctionRepository;
+import com.bidda.auction.auction.search.AuctionSearchCriteria;
+import com.bidda.auction.auction.search.AuctionSearchRepository;
+import com.bidda.auction.auction.search.SearchResult;
+import com.bidda.auction.auction.search.SearchSort;
 import com.bidda.auction.common.ApiException;
 import com.bidda.auction.common.PageResponse;
 import com.bidda.auction.common.Pages;
+import com.bidda.auction.live.AuctionUpdate;
+import com.bidda.auction.live.AuctionUpdateType;
 import com.bidda.auction.photo.repository.AuctionPhotoRepository;
 import com.bidda.auction.photo.service.PhotoService;
 import com.bidda.auction.user.entity.User;
@@ -31,13 +47,18 @@ public class AuctionService {
     private final UserRepository userRepository;
     private final AuctionPhotoRepository photoRepository;
     private final AuctionResponseMapper mapper;
+    private final AuctionSearchRepository searchRepository;
+    private final ApplicationEventPublisher events;
 
     public AuctionService(AuctionRepository auctionRepository, UserRepository userRepository,
-            AuctionPhotoRepository photoRepository, AuctionResponseMapper mapper) {
+            AuctionPhotoRepository photoRepository, AuctionResponseMapper mapper,
+            AuctionSearchRepository searchRepository, ApplicationEventPublisher events) {
         this.auctionRepository = auctionRepository;
         this.userRepository = userRepository;
         this.photoRepository = photoRepository;
         this.mapper = mapper;
+        this.searchRepository = searchRepository;
+        this.events = events;
     }
 
     @Transactional
@@ -78,15 +99,31 @@ public class AuctionService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<AuctionResponse> list(AuctionStatus status, String query, int page, int size) {
-        if (status == AuctionStatus.DRAFT) {
-            throw ApiException.badRequest("Drafts are not listed publicly");
+    public PageResponse<AuctionResponse> search(AuctionSearchCriteria criteria, int page, int size) {
+        if (criteria.status() == AuctionStatus.DRAFT || criteria.status() == AuctionStatus.CANCELLED) {
+            throw ApiException.badRequest("Only scheduled, active or ended auctions can be searched");
         }
-        var pageable = Pages.of(page, size, Sort.by("endsAt").ascending());
-        Page<Auction> auctions = (query == null || query.isBlank())
-                ? auctionRepository.findByStatus(status, pageable)
-                : auctionRepository.findByStatusAndTitleContainingIgnoreCase(status, query.trim(), pageable);
-        return PageResponse.of(auctions, mapper.toResponses(auctions.getContent()));
+        if (criteria.minPrice() != null && criteria.maxPrice() != null
+                && criteria.minPrice().compareTo(criteria.maxPrice()) > 0) {
+            throw ApiException.badRequest("minPrice cannot be greater than maxPrice");
+        }
+        Pageable pageable = Pages.of(page, size, Sort.unsorted());
+        SearchResult result = searchRepository.search(criteria, pageable.getOffset(), pageable.getPageSize());
+
+        Map<Long, Auction> byId = auctionRepository.findAllByIdIn(result.ids()).stream()
+                .collect(Collectors.toMap(Auction::getId, Function.identity()));
+        List<Auction> ordered = result.ids().stream().map(byId::get).filter(auction -> auction != null).toList();
+
+        return PageResponse.of(new PageImpl<>(ordered, pageable, result.total()), mapper.toResponses(ordered));
+    }
+
+    @Transactional(readOnly = true)
+    public SearchFiltersResponse filters() {
+        return new SearchFiltersResponse(
+                Arrays.asList(Category.values()),
+                Arrays.asList(ItemCondition.values()),
+                Arrays.asList(SearchSort.values()),
+                auctionRepository.findCities(List.of(AuctionStatus.SCHEDULED, AuctionStatus.ACTIVE)));
     }
 
     @Transactional
@@ -94,6 +131,7 @@ public class AuctionService {
         Auction auction = auctionRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> ApiException.notFound("Auction " + id + " not found"));
         auction.cancel(requesterId);
+        events.publishEvent(AuctionUpdate.of(AuctionUpdateType.AUCTION_CANCELLED, auction, null));
         return mapper.toResponse(auction);
     }
 }

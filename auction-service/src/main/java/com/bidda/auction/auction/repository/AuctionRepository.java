@@ -23,10 +23,10 @@ import jakarta.persistence.LockModeType;
 public interface AuctionRepository extends JpaRepository<Auction, Long> {
 
     @EntityGraph(attributePaths = {"seller", "highestBidder"})
-    Page<Auction> findByStatus(AuctionStatus status, Pageable pageable);
+    List<Auction> findAllByIdIn(Collection<Long> ids);
 
-    @EntityGraph(attributePaths = {"seller", "highestBidder"})
-    Page<Auction> findByStatusAndTitleContainingIgnoreCase(AuctionStatus status, String title, Pageable pageable);
+    @Query("select distinct a.city from Auction a where a.status in :statuses and a.city <> '' order by a.city")
+    List<String> findCities(@Param("statuses") Collection<AuctionStatus> statuses);
 
     @EntityGraph(attributePaths = {"seller", "highestBidder"})
     Optional<Auction> findWithUsersById(Long id);

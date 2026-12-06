@@ -1,5 +1,7 @@
 package com.bidda.auction.auction.controller;
 
+import java.math.BigDecimal;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -14,7 +16,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.bidda.auction.auction.dto.AuctionResponse;
 import com.bidda.auction.auction.dto.CreateAuctionRequest;
+import com.bidda.auction.auction.dto.SearchFiltersResponse;
 import com.bidda.auction.auction.entity.AuctionStatus;
+import com.bidda.auction.auction.entity.Category;
+import com.bidda.auction.auction.entity.ItemCondition;
+import com.bidda.auction.auction.search.AuctionSearchCriteria;
+import com.bidda.auction.auction.search.SearchSort;
 import com.bidda.auction.auction.service.AuctionService;
 import com.bidda.auction.common.PageResponse;
 
@@ -37,12 +44,25 @@ public class AuctionController {
     }
 
     @GetMapping
-    public PageResponse<AuctionResponse> list(
-            @RequestParam(defaultValue = "ACTIVE") AuctionStatus status,
+    public PageResponse<AuctionResponse> search(
             @RequestParam(required = false) String q,
+            @RequestParam(required = false) Category category,
+            @RequestParam(required = false) ItemCondition condition,
+            @RequestParam(required = false) String city,
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice,
+            @RequestParam(defaultValue = "ACTIVE") AuctionStatus status,
+            @RequestParam(required = false) SearchSort sort,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return auctionService.list(status, q, page, size);
+        AuctionSearchCriteria criteria = new AuctionSearchCriteria(q, category, condition, city, minPrice, maxPrice,
+                status, sort);
+        return auctionService.search(criteria, page, size);
+    }
+
+    @GetMapping("/filters")
+    public SearchFiltersResponse filters() {
+        return auctionService.filters();
     }
 
     @GetMapping("/{id}")
